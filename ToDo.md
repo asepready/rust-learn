@@ -2,6 +2,31 @@
 
 ## Yang telah dilakukan
 
+### Struktur proyek
+
+Mengikuti [best practices struktur Rust](https://www.djamware.com/post/rust-project-structure-and-best-practices-for-clean-scalable-code): pemisahan concern, library + binary, modul per domain.
+
+```
+rust-learn/
+├── api/
+│   ├── Cargo.toml
+│   ├── .env.example               # Contoh env (DATABASE_URL, HOST, PORT)
+│   └── src/
+│       ├── main.rs                # Entry point (tipis)
+│       ├── lib.rs                 # Ekspos modul & run()
+│       ├── config.rs              # Konfigurasi (addr, database_url)
+│       ├── databases/             # Pool + migrasi (sqlx AnyPool)
+│       │   └── migrations/        # SQL per database
+│       │       ├── postgres/      # *.sql untuk PostgreSQL
+│       │       ├── mysql/         # *.sql untuk MySQL
+│       │       └── sqlite/        # *.sql untuk SQLite
+│       ├── models/                # DTO / schema (health, hello)
+│       ├── handlers/              # Handler HTTP per domain
+│       ├── openapi.rs             # OpenAPI 3 spec (ApiDoc)
+│       └── routes.rs              # Router + Swagger UI + CORS
+└── docs/
+```
+
 ### Konfigurasi database & migrasi (MySQL / PostgreSQL / SQLite)
 
 1. **Dependency (`api/Cargo.toml`)**

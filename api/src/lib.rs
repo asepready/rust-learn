@@ -3,14 +3,14 @@
 //! Logika inti dan modul API; binary memakai `create_router` dan `run`.
 
 pub mod config;
-pub mod db;
+pub mod databases;
 pub mod handlers;
 pub mod models;
 pub mod openapi;
 pub mod routes;
 
 pub use config::{Config, DatabaseKind};
-pub use db::{create_pool, run_migrations, setup_database};
+pub use databases::{create_pool, run_migrations, setup_database};
 pub use routes::create_router;
 
 use axum::Router;

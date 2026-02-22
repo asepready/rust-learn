@@ -56,36 +56,43 @@ Contoh isi migrasi: tabel `example` (id, name, created_at). Tambah file `NNN_nam
 
 ## Endpoint
 
-| Method | Path           | Deskripsi                    |
-|--------|----------------|------------------------------|
-| GET    | `/`            | Pesan selamat datang         |
-| GET    | `/health`      | Health check (JSON)          |
-| GET    | `/api/hello`   | Hello dengan query `?name=`  |
+| Method | Path         | Deskripsi                   |
+| ------ | ------------ | --------------------------- |
+| GET    | `/`          | Pesan selamat datang        |
+| GET    | `/health`    | Health check (JSON)         |
+| GET    | `/api/hello` | Hello dengan query `?name=` |
 
 ### Contoh request
 
 **Root**
+
 ```http
 GET http://127.0.0.1:3000/
 ```
 
 **Health check**
+
 ```http
 GET http://127.0.0.1:3000/health
 ```
+
 Response contoh:
+
 ```json
-{"status":"ok","service":"rust-learn-api"}
+{ "status": "ok", "service": "rust-learn-api" }
 ```
 
 **Hello (opsional: query `name`)**
+
 ```http
 GET http://127.0.0.1:3000/api/hello
 GET http://127.0.0.1:3000/api/hello?name=Rust
 ```
+
 Response contoh:
+
 ```json
-{"message":"Hello, Rust!"}
+{ "message": "Hello, Rust!" }
 ```
 
 ## Struktur proyek
@@ -93,23 +100,22 @@ Response contoh:
 Mengikuti [best practices struktur Rust](https://www.djamware.com/post/rust-project-structure-and-best-practices-for-clean-scalable-code): pemisahan concern, library + binary, modul per domain.
 
 ```
-rust-learn/
 ├── api/
 │   ├── Cargo.toml
-│   ├── .env.example       # Contoh env (DATABASE_URL, HOST, PORT)
-│   ├── migrations/        # SQL per database
-│   │   ├── postgres/      # *.sql untuk PostgreSQL
-│   │   ├── mysql/         # *.sql untuk MySQL
-│   │   └── sqlite/        # *.sql untuk SQLite
+│   ├── .env.example               # Contoh env (DATABASE_URL, HOST, PORT)
 │   └── src/
-│       ├── main.rs        # Entry point (tipis)
-│       ├── lib.rs         # Ekspos modul & run()
-│       ├── config.rs      # Konfigurasi (addr, database_url)
-│       ├── db.rs          # Pool + migrasi (sqlx AnyPool)
-│       ├── models/        # DTO / schema (health, hello)
-│       ├── handlers/      # Handler HTTP per domain
-│       ├── openapi.rs     # OpenAPI 3 spec (ApiDoc)
-│       └── routes.rs      # Router + Swagger UI + CORS
+│       ├── main.rs                # Entry point (tipis)
+│       ├── lib.rs                 # Ekspos modul & run()
+│       ├── config.rs              # Konfigurasi (addr, database_url)
+│       ├── databases/             # Pool + migrasi (sqlx AnyPool)
+│       │   └── migrations/        # SQL per database
+│       │       ├── postgres/      # *.sql untuk PostgreSQL
+│       │       ├── mysql/         # *.sql untuk MySQL
+│       │       └── sqlite/        # *.sql untuk SQLite
+│       ├── models/                # DTO / schema (health, hello)
+│       ├── handlers/              # Handler HTTP per domain
+│       ├── openapi.rs             # OpenAPI 3 spec (ApiDoc)
+│       └── routes.rs              # Router + Swagger UI + CORS
 └── docs/
 ```
 
