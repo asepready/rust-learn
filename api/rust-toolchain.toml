@@ -1,0 +1,4 @@
+# Paksa pakai toolchain MSVC di Windows (hindari error dlltool.exe dari GNU).
+# Di folder api/ saja agar tidak mengubah proyek lain di repo.
+[toolchain]
+channel = "stable-x86_64-pc-windows-msvc"
