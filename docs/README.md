@@ -26,6 +26,34 @@ Spesifikasi OpenAPI 3 (JSON) dilayani di:
 
 - **http://127.0.0.1:3000/api-docs/openapi.json**
 
+### Konfigurasi (opsional)
+
+- **HOST** — IP bind (default: `127.0.0.1`)
+- **PORT** — Port (default: `3000`)
+- **DATABASE_URL** — Jika diset, koneksi ke database dan migrasi dijalankan saat startup. Jenis DB dideteksi dari URL:
+  - `sqlite:data.db` → SQLite
+  - `postgres://user:pass@host:5432/db` → PostgreSQL
+  - `mysql://user:pass@host:3306/db` → MySQL / MariaDB
+
+Salin `api/.env.example` ke `api/.env` dan sesuaikan.
+
+## Database (MySQL / PostgreSQL / SQLite)
+
+Satu codebase mendukung tiga database. Set **DATABASE_URL** lalu jalankan:
+
+```bash
+cd api
+cargo run
+```
+
+Migrasi dijalankan otomatis; folder migrasi dipilih dari scheme URL:
+
+- `migrations/postgres/` — PostgreSQL
+- `migrations/mysql/` — MySQL
+- `migrations/sqlite/` — SQLite
+
+Contoh isi migrasi: tabel `example` (id, name, created_at). Tambah file `NNN_nama.sql` di folder yang sesuai.
+
 ## Endpoint
 
 | Method | Path           | Deskripsi                    |
@@ -62,14 +90,33 @@ Response contoh:
 
 ## Struktur proyek
 
+Mengikuti [best practices struktur Rust](https://www.djamware.com/post/rust-project-structure-and-best-practices-for-clean-scalable-code): pemisahan concern, library + binary, modul per domain.
+
 ```
 rust-learn/
-├── api/                # Proyek API
-│   ├── Cargo.toml      # Dependensi & metadata
+├── api/
+│   ├── Cargo.toml
+│   ├── .env.example       # Contoh env (DATABASE_URL, HOST, PORT)
+│   ├── migrations/        # SQL per database
+│   │   ├── postgres/      # *.sql untuk PostgreSQL
+│   │   ├── mysql/         # *.sql untuk MySQL
+│   │   └── sqlite/        # *.sql untuk SQLite
 │   └── src/
-│       └── main.rs     # Entry point & handler
-└── docs/               # Dokumentasi (folder ini)
+│       ├── main.rs        # Entry point (tipis)
+│       ├── lib.rs         # Ekspos modul & run()
+│       ├── config.rs      # Konfigurasi (addr, database_url)
+│       ├── db.rs          # Pool + migrasi (sqlx AnyPool)
+│       ├── models/        # DTO / schema (health, hello)
+│       ├── handlers/      # Handler HTTP per domain
+│       ├── openapi.rs     # OpenAPI 3 spec (ApiDoc)
+│       └── routes.rs      # Router + Swagger UI + CORS
+└── docs/
 ```
+
+- **models/** — struct request/response + `ToSchema` untuk OpenAPI.
+- **handlers/** — satu file per domain (general, nanti bisa `users`, `todos`, dll.).
+- **routes.rs** — kumpulan route dan middleware.
+- **lib.rs** — logic reusable; **main.rs** hanya panggil `create_router()` dan `run()`.
 
 ## Dependensi utama
 
@@ -79,9 +126,10 @@ rust-learn/
 - **tower-http** — middleware (CORS)
 - **utoipa** — generasi OpenAPI 3 dari kode (schema & path)
 - **utoipa-swagger-ui** — Swagger UI untuk Axum
+- **sqlx** — database async (MySQL, PostgreSQL, SQLite) + migrasi
 
 ## Langkah berikutnya
 
-- Tambah route dan handler baru di `api/src/main.rs`
-- Pisahkan handler ke modul (mis. `api/src/handlers.rs`, `api/src/routes.rs`)
-- Tambah validasi, error handling, atau koneksi database
+- Tambah domain baru: buat `handlers/<domain>.rs` dan `models/<domain>.rs`, daftarkan di `routes.rs` dan `openapi.rs`.
+- Tambah `errors.rs` dengan tipe error terpusat (mis. pakai `thiserror`) dan `Result<T, AppError>` di handler.
+- Tambah config dari env (`.env` / `config.toml`) dan logging (`tracing`).

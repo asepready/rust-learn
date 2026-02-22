@@ -14,3 +14,14 @@ serde_json = "1"
 tower-http = { version = "0.5", features = ["cors"] }
 utoipa = { version = "5", features = ["axum_extras"] }
 utoipa-swagger-ui = { version = "9", features = ["axum"] }
+
+# Database: satu codebase untuk MySQL / PostgreSQL / SQLite
+sqlx = { version = "0.8", features = [
+  "runtime-tokio",
+  "migrate",
+  "any",      # AnyPool + connect via URL
+  "mysql",
+  "postgres",
+  "sqlite",
+] }
+dotenvy = "0.15"
