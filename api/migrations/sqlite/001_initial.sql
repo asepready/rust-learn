@@ -1,6 +1,0 @@
--- SQLite: tabel contoh (INTEGER PRIMARY KEY AUTOINCREMENT)
-CREATE TABLE IF NOT EXISTS example (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name VARCHAR(255) NOT NULL,
-    created_at TEXT DEFAULT (datetime('now'))
-);
